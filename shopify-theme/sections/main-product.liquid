@@ -3,7 +3,7 @@
   <div class="page-width">
     <nav aria-label="Brödsmulor" class="small muted">
       <a href="{{ routes.root_url }}" class="link-underline">Startsida</a> /
-      {% if collection %}<a href="{{ collection.url }}" class="link-underline">{{ collection.title }}</a> /{% endif %}
+      {% if collection and section.settings.show_collection_crumb %}<a href="{{ collection.url }}" class="link-underline">{{ collection.title }}</a> /{% endif %}
       <span aria-current="page">{{ product.title }}</span>
     </nav>
 
@@ -98,6 +98,7 @@
   "name": "Produkt",
   "tag": "div",
   "settings": [
+    { "type": "checkbox", "id": "show_collection_crumb", "label": "Visa produktserien i brödsmulan", "default": false, "info": "Bra om du har flera produkter. Med en enda produkt behövs den inte." },
     { "type": "richtext", "id": "contact_note", "label": "Informationsruta", "default": "<p>Frågor om produkten eller leverans inom Norden? Ring eller mejla oss.</p>" }
   ]
 }

@@ -29,6 +29,14 @@
   endif
   assign rrp_label = settings.price_label | default: 'Rek. utpris'
   assign rrp_note = settings.price_note | default: 'Kontakta oss för uppdaterade priser.'
+  assign contact_url = '/pages/kontakt?amne=Fråga om sortimentet'
+  assign contact_link = '<a class="link-underline" href="' | append: contact_url | append: '">Kontakta oss</a>'
+  assign rrp_note_html = rrp_note | escape
+  if rrp_note contains 'Kontakta oss'
+    assign rrp_note_html = rrp_note_html | replace_first: 'Kontakta oss', contact_link
+  else
+    assign rrp_note_html = rrp_note_html | append: ' ' | append: contact_link
+  endif
   assign b2b_note = settings.b2b_note | default: 'Ditt avtalspris visas i varukorgen och kassan.'
 -%}
 {%- if mode == 'card' -%}
@@ -47,8 +55,7 @@
     <p class="price-note price-note--b2b mt-2">{% render 'icon', name: 'check' %} {{ b2b_note }}</p>
   {%- elsif is_rrp -%}
     <p class="price-note mt-2">
-      {{ rrp_note }}
-      <a class="link-underline" href="/pages/kontakt?amne=Fråga om sortimentet">Kontakta oss</a>
+      {{ rrp_note_html }}
       {%- if shop.customer_accounts_enabled and customer == nil %} · <a class="link-underline" href="{{ routes.account_login_url }}">Logga in som företagskund</a>{% endif -%}
     </p>
   {%- endif -%}
