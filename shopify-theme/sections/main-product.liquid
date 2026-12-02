@@ -8,22 +8,35 @@
     </nav>
 
     <div class="product mt-4">
-      <div class="product__gallery">
-        {%- for media in product.media -%}
-          {%- if media.media_type == 'image' -%}
+      {%- assign images = product.media | where: 'media_type', 'image' -%}
+      <div class="gallery" data-gallery>
+        <div class="gallery__track" tabindex="0" role="group" aria-label="Produktbilder" data-track>
+          {%- for media in images -%}
             {%- liquid
               assign loading = 'lazy'
               if forloop.first
                 assign loading = 'eager'
               endif
             -%}
-            <figure>
+            <figure class="gallery__slide">
               {{ media | image_url: width: 1400 | image_tag: loading: loading, widths: '400, 700, 1000, 1400', sizes: '(min-width: 1024px) 55vw, 100vw', alt: media.alt | default: product.title }}
             </figure>
-          {%- endif -%}
-        {%- else -%}
-          <figure>{% render 'illustration', name: 'suitcase' %}</figure>
-        {%- endfor -%}
+          {%- else -%}
+            <figure class="gallery__slide">{% render 'illustration', name: 'suitcase' %}</figure>
+          {%- endfor -%}
+        </div>
+        {%- if images.size > 1 -%}
+          <div class="gallery__thumbs" role="group" aria-label="Välj bild">
+            {%- for media in images -%}
+              <button type="button" class="gallery__thumb" data-thumb="{{ forloop.index0 }}" aria-label="Visa bild {{ forloop.index }} av {{ images.size }}"{% if forloop.first %} aria-current="true"{% endif %}>
+                {{ media | image_url: width: 200 | image_tag: loading: 'lazy', widths: '100, 200', sizes: '100px', alt: '' }}
+              </button>
+            {%- endfor -%}
+          </div>
+          <div class="gallery__dots" aria-hidden="true">
+            {%- for media in images -%}<span class="gallery__dot"{% if forloop.first %} data-active{% endif %}></span>{%- endfor -%}
+          </div>
+        {%- endif -%}
       </div>
 
       <div class="product__info">
@@ -65,8 +78,11 @@
           </button>
         {%- endform -%}
 
-        {%- if product.description != blank -%}
-          <div class="product__desc rte">{{ product.description }}</div>
+        {%- assign highlights = section.settings.highlights | newline_to_br | split: '<br />' -%}
+        {%- if section.settings.highlights != blank -%}
+          <ul class="product__points">
+            {%- for h in highlights -%}{%- assign h = h | strip -%}{%- if h != blank -%}<li>{% render 'icon', name: 'check' %}<span>{{ h }}</span></li>{%- endif -%}{%- endfor -%}
+          </ul>
         {%- endif -%}
 
         {%- if section.settings.contact_note != blank -%}
@@ -74,8 +90,37 @@
         {%- endif -%}
       </div>
     </div>
+
+    {%- if product.description != blank -%}
+      <div class="product__long rte">{{ product.description }}</div>
+    {%- endif -%}
   </div>
 </section>
+
+<script>
+  (function () {
+    var root = document.querySelector('[data-gallery]');
+    if (!root) return;
+    var track = root.querySelector('[data-track]');
+    var thumbs = root.querySelectorAll('[data-thumb]');
+    var dots = root.querySelectorAll('.gallery__dot');
+    if (!thumbs.length) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function show(i) {
+      thumbs.forEach(function (t, n) { if (n === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+      dots.forEach(function (d, n) { if (n === i) d.setAttribute('data-active', ''); else d.removeAttribute('data-active'); });
+    }
+    thumbs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var i = Number(t.dataset.thumb);
+        track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      });
+    });
+    track.addEventListener('scroll', function () {
+      show(Math.round(track.scrollLeft / track.clientWidth));
+    }, { passive: true });
+  })();
+</script>
 
 <script>
   (function () {
@@ -99,6 +144,7 @@
   "tag": "div",
   "settings": [
     { "type": "checkbox", "id": "show_collection_crumb", "label": "Visa produktserien i brödsmulan", "default": false, "info": "Bra om du har flera produkter. Med en enda produkt behövs den inte." },
+    { "type": "textarea", "id": "highlights", "label": "Kort lista under köpknappen", "info": "En punkt per rad, till exempel det viktigaste om produkten. Lämna tomt för att dölja." },
     { "type": "richtext", "id": "contact_note", "label": "Informationsruta", "default": "<p>Frågor om produkten eller leverans inom Norden? Ring eller mejla oss.</p>" }
   ]
 }

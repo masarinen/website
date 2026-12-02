@@ -2,7 +2,9 @@
   "sections": {
     "main": {
       "type": "main-product",
-      "settings": {}
+      "settings": {
+        "highlights": "Rymmer upp till 12 flaskor\nHjul och utdragbart handtag\nKombinationslås"
+      }
     },
     "cta": {
       "type": "wolf-contact-cta",
