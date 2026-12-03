@@ -246,6 +246,8 @@ em { font-style: italic; }
 @media (min-width: 1024px) { .paths { grid-template-columns: 1fr 1fr; } }
 .path { display: flex; flex-direction: column; overflow: hidden; background: var(--bone); color: var(--ink); }
 .path--dark { background: var(--navy); color: var(--ivory); }
+.path--white { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.path--white .path__media { border-color: var(--line); }
 .path__media { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--line); overflow: hidden; }
 .path--dark .path__media { border-color: rgba(248, 245, 239, .15); }
 .path__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
