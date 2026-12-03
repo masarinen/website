@@ -9,7 +9,7 @@
 
     <div class="product mt-4">
       {%- assign images = product.media | where: 'media_type', 'image' -%}
-      <div class="gallery" data-gallery>
+      <div class="gallery gallery--{{ section.settings.image_bg | default: 'white' }}" data-gallery>
         <div class="gallery__stage">
         <div class="gallery__track" tabindex="0" role="group" aria-label="Produktbilder" data-track>
           {%- for media in images -%}
@@ -161,6 +161,7 @@
   "tag": "div",
   "settings": [
     { "type": "checkbox", "id": "show_collection_crumb", "label": "Visa produktserien i brödsmulan", "default": false, "info": "Bra om du har flera produkter. Med en enda produkt behövs den inte." },
+    { "type": "select", "id": "image_bg", "label": "Bakgrund bakom produktbilderna", "default": "white", "options": [{ "value": "white", "label": "Vit (bilden visas som den är)" }, { "value": "bone", "label": "Beige (vita bilder smälter in)" }], "info": "Välj vit om dina bilder har vit bakgrund." },
     { "type": "textarea", "id": "highlights", "label": "Kort lista under köpknappen", "info": "En punkt per rad, till exempel det viktigaste om produkten. Lämna tomt för att dölja." },
     { "type": "richtext", "id": "contact_note", "label": "Informationsruta", "default": "<p>Frågor om produkten eller leverans inom Norden? Ring eller mejla oss.</p>" }
   ]

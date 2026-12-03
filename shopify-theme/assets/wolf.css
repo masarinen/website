@@ -440,6 +440,10 @@ em { font-style: italic; }
 }
 .gallery { min-width: 0; }
 .gallery__stage { position: relative; }
+.gallery--white .gallery__track { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.gallery--white .gallery__thumb { background: #fff; border-color: var(--line); }
+.gallery--white .gallery__thumb[aria-current="true"] { border-color: var(--navy); }
+.gallery--white img { mix-blend-mode: normal; }
 .gallery__arrow { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 3rem; height: 3rem; margin-top: -1.5rem; padding: 0; border: 2px solid var(--navy); border-radius: 999px; background: var(--ivory); color: var(--navy); cursor: pointer; transition: background-color .2s, color .2s; }
 .gallery__arrow--prev { left: .75rem; }
 .gallery__arrow--next { right: .75rem; }
