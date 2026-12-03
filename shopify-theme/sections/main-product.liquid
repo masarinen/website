@@ -10,6 +10,7 @@
     <div class="product mt-4">
       {%- assign images = product.media | where: 'media_type', 'image' -%}
       <div class="gallery" data-gallery>
+        <div class="gallery__stage">
         <div class="gallery__track" tabindex="0" role="group" aria-label="Produktbilder" data-track>
           {%- for media in images -%}
             {%- liquid
@@ -24,6 +25,11 @@
           {%- else -%}
             <figure class="gallery__slide">{% render 'illustration', name: 'suitcase' %}</figure>
           {%- endfor -%}
+        </div>
+        {%- if images.size > 1 -%}
+          <button type="button" class="gallery__arrow gallery__arrow--prev" data-prev aria-label="Föregående bild">{% render 'icon', name: 'arrow' %}</button>
+          <button type="button" class="gallery__arrow gallery__arrow--next" data-next aria-label="Nästa bild">{% render 'icon', name: 'arrow' %}</button>
+        {%- endif -%}
         </div>
         {%- if images.size > 1 -%}
           <div class="gallery__thumbs" role="group" aria-label="Välj bild">
@@ -110,11 +116,22 @@
       thumbs.forEach(function (t, n) { if (n === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
       dots.forEach(function (d, n) { if (n === i) d.setAttribute('data-active', ''); else d.removeAttribute('data-active'); });
     }
+    function current() { return Math.round(track.scrollLeft / track.clientWidth); }
+    function go(i) {
+      var n = thumbs.length;
+      i = (i + n) % n;
+      track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+    }
     thumbs.forEach(function (t) {
-      t.addEventListener('click', function () {
-        var i = Number(t.dataset.thumb);
-        track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
-      });
+      t.addEventListener('click', function () { go(Number(t.dataset.thumb)); });
+    });
+    var prev = root.querySelector('[data-prev]');
+    var next = root.querySelector('[data-next]');
+    if (prev) prev.addEventListener('click', function () { go(current() - 1); });
+    if (next) next.addEventListener('click', function () { go(current() + 1); });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
     });
     track.addEventListener('scroll', function () {
       show(Math.round(track.scrollLeft / track.clientWidth));
