@@ -94,12 +94,12 @@
         {%- if section.settings.contact_note != blank -%}
           <div class="notice mt-4 small">{{ section.settings.contact_note }}</div>
         {%- endif -%}
+
+        {%- if product.description != blank -%}
+          <div class="product__long rte">{{ product.description }}</div>
+        {%- endif -%}
       </div>
     </div>
-
-    {%- if product.description != blank -%}
-      <div class="product__long rte">{{ product.description }}</div>
-    {%- endif -%}
   </div>
 </section>
 
