@@ -12,7 +12,7 @@
       {%- assign fit = section.settings.image_fit | default: 'contain' -%}
       {%- assign ratio = 1 -%}
       {%- if fit == 'cover' -%}{%- assign ratio = images.first.aspect_ratio | default: 1 | at_least: 0.8 | at_most: 1.5 -%}{%- endif -%}
-      <div class="gallery gallery--{{ fit }}" style="--gallery-ratio: {{ ratio }};{% if section.settings.image_bg_color != blank %} --gallery-bg: {{ section.settings.image_bg_color }};{% endif %}" data-gallery{% if section.settings.image_bg_color == blank %} data-autocolor{% endif %}>
+      <div class="gallery gallery--{{ fit }} gallery--{{ section.settings.image_bg_mode | default: 'flat' }}" style="--gallery-ratio: {{ ratio }};{% if section.settings.image_bg_color != blank %} --gallery-bg: {{ section.settings.image_bg_color }};{% endif %}" data-gallery{% if section.settings.image_bg_color == blank %} data-autocolor{% endif %}>
         <div class="gallery__stage">
         <div class="gallery__track" tabindex="0" role="group" aria-label="Produktbilder" data-track>
           {%- for media in images -%}
@@ -126,11 +126,18 @@
           var px = [[0, 0], [7, 0], [0, 7], [7, 7]].map(function (p) { return ctx.getImageData(p[0], p[1], 1, 1).data; });
           /* vänster och höger hörn på samma rad måste ha ungefär samma färg, annars lämnar vi bilden som den är */
           for (var ch = 0; ch < 3; ch++) {
-            if (Math.abs(px[0][ch] - px[1][ch]) > 14 || Math.abs(px[2][ch] - px[3][ch]) > 14) return;
+            if (!root.classList.contains('gallery--flat') && (Math.abs(px[0][ch] - px[1][ch]) > 14 || Math.abs(px[2][ch] - px[3][ch]) > 14)) return;
           }
-          var mix = function (a, b) { return 'rgb(' + [0, 1, 2].map(function (ch) { return Math.round((a[ch] + b[ch]) / 2); }).join(',') + ')'; };
-          var top = mix(px[0], px[1]), bottom = mix(px[2], px[3]);
-          var col = top === bottom ? top : 'linear-gradient(' + top + ', ' + bottom + ')';
+          var flat = root.classList.contains('gallery--flat');
+          var col;
+          if (flat) {
+            /* en enda färg: den mörkaste hörnfärgen. Ljusare bakgrund i bilden blir då samma färg (blandläge "darken") */
+            col = 'rgb(' + [0, 1, 2].map(function (ch) { return Math.min(px[0][ch], px[1][ch], px[2][ch], px[3][ch]); }).join(',') + ')';
+          } else {
+            var mix = function (a, b) { return 'rgb(' + [0, 1, 2].map(function (ch) { return Math.round((a[ch] + b[ch]) / 2); }).join(',') + ')'; };
+            var top = mix(px[0], px[1]), bottom = mix(px[2], px[3]);
+            col = top === bottom ? top : 'linear-gradient(' + top + ', ' + bottom + ')';
+          }
           if (slides[i]) slides[i].style.setProperty('--bg', col);
           if (thumbs[i]) thumbs[i].style.setProperty('--bg', col);
         } catch (e) { /* bilden kunde inte läsas, då används standardfärgen */ }
@@ -192,6 +199,7 @@
   "settings": [
     { "type": "checkbox", "id": "show_collection_crumb", "label": "Visa produktserien i brödsmulan", "default": false, "info": "Bra om du har flera produkter. Med en enda produkt behövs den inte." },
     { "type": "select", "id": "image_fit", "label": "Bildens placering", "default": "contain", "options": [{ "value": "contain", "label": "Hela bilden syns, med lite luft runt om" }, { "value": "cover", "label": "Fyller hela rutan (ingen luft)" }] },
+    { "type": "select", "id": "image_bg_mode", "label": "Bakgrund bakom bilderna", "default": "flat", "options": [{ "value": "flat", "label": "Exakt samma färg överallt (jämnar ut bildens bakgrund)" }, { "value": "follow", "label": "Följ bilden (mjuk övergång ljust till mörkt)" }], "info": "Jämna ut är bäst om bilden har en ljus studiobakgrund. Mörka och färgade produkter påverkas inte." },
     { "type": "color", "id": "image_bg_color", "label": "Bakgrundsfärg bakom bilderna", "info": "Lämna tom så anpassas färgen automatiskt till varje bild, så att det inte syns någon ram. Välj en färg om du vill bestämma själv." },
     { "type": "textarea", "id": "highlights", "label": "Kort lista under köpknappen", "info": "En punkt per rad, till exempel det viktigaste om produkten. Lämna tomt för att dölja." },
     { "type": "richtext", "id": "contact_note", "label": "Informationsruta", "default": "<p>Frågor om produkten eller leverans inom Norden? Ring eller mejla oss.</p>" }

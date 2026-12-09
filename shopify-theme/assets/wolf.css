@@ -447,6 +447,7 @@ em { font-style: italic; }
 .gallery--contain .gallery__track { background: transparent; }
 .gallery--contain .gallery__slide, .gallery--contain .gallery__thumb { background: var(--bg, var(--gallery-bg, #fff)); transition: background-color .3s; }
 .gallery--contain .gallery__slide img, .gallery--contain .gallery__thumb img { mix-blend-mode: normal; }
+.gallery--contain.gallery--flat[data-autocolor] .gallery__slide img, .gallery--contain.gallery--flat[data-autocolor] .gallery__thumb img { mix-blend-mode: darken; }
 .gallery--contain .gallery__thumb { border-color: var(--line); }
 .gallery--contain .gallery__thumb[aria-current="true"] { border-color: var(--navy); }
 /* Fyller hela rutan: bilden är rutan, så det finns ingen ram som kan få en annan färg */
