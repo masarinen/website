@@ -177,7 +177,7 @@ em { font-style: italic; }
 }
 .nav-shop:hover { background: var(--navy); color: var(--ivory); }
 .nav-shop svg { width: .875rem; height: .875rem; }
-.header-cart { position: relative; display: inline-flex; color: var(--navy); }
+.header-cart { position: relative; display: flex; align-items: center; justify-content: center; line-height: 1; color: var(--navy); }
 .header-cart svg { width: 1.375rem; height: 1.375rem; }
 .header-cart__count {
   position: absolute; top: -.4rem; right: -.6rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; border-radius: 999px;
@@ -643,3 +643,5 @@ a:hover .blk-image__media img { transform: scale(1.03); }
 @media (prefers-reduced-motion: reduce) {
   .path__media--swap img { transition: opacity 1s cubic-bezier(.45, 0, .25, 1) !important; transform: none !important; }
 }
+.nav-desktop .header-cart svg { transform: translateY(2px); }
+.header-cart--mobile svg { transform: translateY(2.5px); }
