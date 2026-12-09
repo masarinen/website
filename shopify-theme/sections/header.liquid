@@ -71,7 +71,7 @@
             </a>
           </li>
         {%- endif -%}
-        {%- if settings.show_cart -%}
+        {%- if section.settings.show_cart -%}
           <li>
             <a href="{{ routes.cart_url }}" class="header-cart">
               {% render 'icon', name: 'bag' %}
@@ -83,7 +83,14 @@
       </ul>
     </nav>
 
-    <div class="header-actions" style="display: contents">
+    <div class="header-actions">
+      {%- if section.settings.show_cart -%}
+        <a href="{{ routes.cart_url }}" class="header-cart header-cart--mobile">
+          {% render 'icon', name: 'bag' %}
+          <span class="visually-hidden">Varukorg, {{ cart.item_count }} artiklar</span>
+          {%- if cart.item_count > 0 %}<span class="header-cart__count" aria-hidden="true">{{ cart.item_count }}</span>{% endif -%}
+        </a>
+      {%- endif -%}
       <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="MobileMenu" data-menu-toggle>
         {% render 'icon', name: 'menu', class: 'icon-menu' %}
         {% render 'icon', name: 'close', class: 'icon-close' %}
@@ -117,9 +124,6 @@
         {%- endfor -%}
         {%- if shop.customer_accounts_enabled and section.settings.hide_account != true -%}
           <li><a href="{{ routes.account_url }}">{% if customer %}Mitt konto{% else %}Logga in (företagskund){% endif %}</a></li>
-        {%- endif -%}
-        {%- if settings.show_cart -%}
-          <li><a href="{{ routes.cart_url }}">Varukorg{% if cart.item_count > 0 %} ({{ cart.item_count }}){% endif %}</a></li>
         {%- endif -%}
       </ul>
       {%- if settings.shop_label != blank -%}
@@ -178,6 +182,7 @@
     { "type": "link_list", "id": "menu", "label": "Meny", "default": "main-menu", "info": "Skapa menyn under Innehåll → Menyer. Lägg menyalternativ under ett annat (t.ex. Vinväskor under Produkter) för att få en rullgardinsmeny." },
     { "type": "checkbox", "id": "show_all_link", "label": "Visa en länk längst ner i rullgardinsmenyn", "default": false, "info": "Länken går till samma sida som huvudvalet (t.ex. Sortiment)." },
     { "type": "text", "id": "dropdown_all_label", "label": "Text för länken", "default": "Hela sortimentet" },
+    { "type": "checkbox", "id": "show_cart", "label": "Visa varukorgen (liten korg) i sidhuvudet", "default": true },
     { "type": "checkbox", "id": "hide_account", "label": "Dölj inloggningsikonen", "default": false, "info": "Ikonen visas bara när kundkonton är aktiverade (Inställningar → Kundkonton)." },
     { "type": "paragraph", "content": "Knappen ”Webbutik”, telefon och logotyp ändras under Temainställningar." }
   ]

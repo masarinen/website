@@ -183,7 +183,8 @@ em { font-style: italic; }
   position: absolute; top: -.4rem; right: -.6rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; border-radius: 999px;
   background: var(--leather); color: var(--ivory); font-size: .6875rem; line-height: 1.15rem; text-align: center;
 }
-.header-actions { display: flex; align-items: center; gap: 1rem; }
+.header-actions { display: flex; align-items: center; gap: .75rem; }
+@media (min-width: 1024px) { .header-actions { display: none; } }
 
 .menu-toggle {
   display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-right: -.5rem;
