@@ -446,6 +446,10 @@ em { font-style: italic; }
 .gallery--white .gallery__thumb { background: #fff; border-color: var(--line); }
 .gallery--white .gallery__thumb[aria-current="true"] { border-color: var(--navy); }
 .gallery--white img { mix-blend-mode: normal; }
+/* Fyller hela rutan: bilden är rutan, så det finns ingen ram som kan få en annan färg */
+.gallery--cover .gallery__track { background: transparent; box-shadow: none; }
+.gallery--cover .gallery__slide img, .gallery--cover .gallery__thumb img { padding: 0; object-fit: cover; mix-blend-mode: normal; }
+.gallery--cover .gallery__thumb { background: transparent; }
 .gallery__arrow { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 3rem; height: 3rem; margin-top: -1.5rem; padding: 0; border: 2px solid var(--navy); border-radius: 999px; background: var(--ivory); color: var(--navy); cursor: pointer; transition: background-color .2s, color .2s; }
 .gallery__arrow--prev { left: .75rem; }
 .gallery__arrow--next { right: .75rem; }
@@ -454,7 +458,7 @@ em { font-style: italic; }
 .gallery__arrow:hover { background: var(--navy); color: var(--ivory); }
 .gallery__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; background: var(--bone); }
 .gallery__track::-webkit-scrollbar { display: none; }
-.gallery__slide { flex: 0 0 100%; scroll-snap-align: start; position: relative; aspect-ratio: 1; overflow: hidden; }
+.gallery__slide { flex: 0 0 100%; scroll-snap-align: start; position: relative; aspect-ratio: var(--gallery-ratio, 1); overflow: hidden; }
 .gallery__slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6%; mix-blend-mode: multiply; }
 .gallery__slide .illustration { position: absolute; inset: 0; margin: auto; width: 60%; color: rgba(23, 34, 47, .5); }
 .gallery__thumbs { display: none; gap: .75rem; margin-top: .75rem; }
