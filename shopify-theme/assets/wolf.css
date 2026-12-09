@@ -442,10 +442,13 @@ em { font-style: italic; }
 }
 .gallery { min-width: 0; }
 .gallery__stage { position: relative; }
-.gallery--white .gallery__track { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-.gallery--white .gallery__thumb { background: #fff; border-color: var(--line); }
-.gallery--white .gallery__thumb[aria-current="true"] { border-color: var(--navy); }
-.gallery--white img { mix-blend-mode: normal; }
+/* Hela bilden syns: rutan bakom varje bild får bildens egen bakgrundsfärg (se skriptet i produktsektionen),
+   så att luften runt bilden har exakt samma färg som bilden själv. */
+.gallery--contain .gallery__track { background: transparent; }
+.gallery--contain .gallery__slide, .gallery--contain .gallery__thumb { background: var(--bg, var(--gallery-bg, #fff)); transition: background-color .3s; }
+.gallery--contain .gallery__slide img, .gallery--contain .gallery__thumb img { mix-blend-mode: normal; }
+.gallery--contain .gallery__thumb { border-color: var(--line); }
+.gallery--contain .gallery__thumb[aria-current="true"] { border-color: var(--navy); }
 /* Fyller hela rutan: bilden är rutan, så det finns ingen ram som kan få en annan färg */
 .gallery--cover .gallery__track { background: transparent; box-shadow: none; }
 .gallery--cover .gallery__slide img, .gallery--cover .gallery__thumb img { padding: 0; object-fit: cover; mix-blend-mode: normal; }

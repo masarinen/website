@@ -9,9 +9,10 @@
 
     <div class="product mt-4">
       {%- assign images = product.media | where: 'media_type', 'image' -%}
-      {%- assign fit = section.settings.image_fit | default: 'cover' -%}
-      {%- assign ratio = images.first.aspect_ratio | default: 1 | at_least: 0.8 | at_most: 1.5 -%}
-      <div class="gallery gallery--{{ fit }} gallery--{{ section.settings.image_bg | default: 'white' }}" style="--gallery-ratio: {{ ratio }}" data-gallery>
+      {%- assign fit = section.settings.image_fit | default: 'contain' -%}
+      {%- assign ratio = 1 -%}
+      {%- if fit == 'cover' -%}{%- assign ratio = images.first.aspect_ratio | default: 1 | at_least: 0.8 | at_most: 1.5 -%}{%- endif -%}
+      <div class="gallery gallery--{{ fit }}" style="--gallery-ratio: {{ ratio }};{% if section.settings.image_bg_color != blank %} --gallery-bg: {{ section.settings.image_bg_color }};{% endif %}" data-gallery{% if section.settings.image_bg_color == blank %} data-autocolor{% endif %}>
         <div class="gallery__stage">
         <div class="gallery__track" tabindex="0" role="group" aria-label="Produktbilder" data-track>
           {%- for media in images -%}
@@ -22,7 +23,7 @@
               endif
             -%}
             <figure class="gallery__slide">
-              {{ media | image_url: width: 1400 | image_tag: loading: loading, widths: '400, 700, 1000, 1400', sizes: '(min-width: 1024px) 55vw, 100vw', alt: media.alt | default: product.title }}
+              {{ media | image_url: width: 1400 | image_tag: loading: loading, crossorigin: 'anonymous', widths: '400, 700, 1000, 1400', sizes: '(min-width: 1024px) 55vw, 100vw', alt: media.alt | default: product.title }}
             </figure>
           {%- else -%}
             <figure class="gallery__slide">{% render 'illustration', name: 'suitcase' %}</figure>
@@ -37,7 +38,7 @@
           <div class="gallery__thumbs" role="group" aria-label="Välj bild">
             {%- for media in images -%}
               <button type="button" class="gallery__thumb" data-thumb="{{ forloop.index0 }}" aria-label="Visa bild {{ forloop.index }} av {{ images.size }}"{% if forloop.first %} aria-current="true"{% endif %}>
-                {{ media | image_url: width: 200 | image_tag: loading: 'lazy', widths: '100, 200', sizes: '100px', alt: '' }}
+                {{ media | image_url: width: 200 | image_tag: loading: 'lazy', crossorigin: 'anonymous', widths: '100, 200', sizes: '100px', alt: '' }}
               </button>
             {%- endfor -%}
           </div>
@@ -114,6 +115,33 @@
     var dots = root.querySelectorAll('.gallery__dot');
     if (!thumbs.length) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* Anpassar rutan bakom varje bild till bildens egen bakgrundsfärg (läst från bildens hörn) */
+    if (root.hasAttribute('data-autocolor')) {
+      var slides = root.querySelectorAll('.gallery__slide');
+      var paint = function (img, i) {
+        try {
+          var c = document.createElement('canvas'); c.width = c.height = 8;
+          var ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, 8, 8);
+          var px = [[0, 0], [7, 0], [0, 7], [7, 7]].map(function (p) { return ctx.getImageData(p[0], p[1], 1, 1).data; });
+          /* vänster och höger hörn på samma rad måste ha ungefär samma färg, annars lämnar vi bilden som den är */
+          for (var ch = 0; ch < 3; ch++) {
+            if (Math.abs(px[0][ch] - px[1][ch]) > 14 || Math.abs(px[2][ch] - px[3][ch]) > 14) return;
+          }
+          var mix = function (a, b) { return 'rgb(' + [0, 1, 2].map(function (ch) { return Math.round((a[ch] + b[ch]) / 2); }).join(',') + ')'; };
+          var top = mix(px[0], px[1]), bottom = mix(px[2], px[3]);
+          var col = top === bottom ? top : 'linear-gradient(' + top + ', ' + bottom + ')';
+          if (slides[i]) slides[i].style.setProperty('--bg', col);
+          if (thumbs[i]) thumbs[i].style.setProperty('--bg', col);
+        } catch (e) { /* bilden kunde inte läsas, då används standardfärgen */ }
+      };
+      slides.forEach(function (slide, i) {
+        var img = slide.querySelector('img');
+        if (!img) return;
+        if (img.complete && img.naturalWidth) paint(img, i);
+        else img.addEventListener('load', function () { paint(img, i); });
+      });
+    }
     function show(i) {
       thumbs.forEach(function (t, n) { if (n === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
       dots.forEach(function (d, n) { if (n === i) d.setAttribute('data-active', ''); else d.removeAttribute('data-active'); });
@@ -163,8 +191,8 @@
   "tag": "div",
   "settings": [
     { "type": "checkbox", "id": "show_collection_crumb", "label": "Visa produktserien i brödsmulan", "default": false, "info": "Bra om du har flera produkter. Med en enda produkt behövs den inte." },
-    { "type": "select", "id": "image_fit", "label": "Bildens placering", "default": "cover", "options": [{ "value": "cover", "label": "Fyller hela rutan (ingen ram, rutan får bildens form)" }, { "value": "contain", "label": "Hela bilden syns, med bakgrund runt om" }], "info": "Fyller hela rutan ger inga färgskillnader mellan bild och ram." },
-    { "type": "select", "id": "image_bg", "label": "Bakgrund bakom produktbilderna", "default": "white", "options": [{ "value": "white", "label": "Vit (bilden visas som den är)" }, { "value": "bone", "label": "Beige (vita bilder smälter in)" }], "info": "Välj vit om dina bilder har vit bakgrund." },
+    { "type": "select", "id": "image_fit", "label": "Bildens placering", "default": "contain", "options": [{ "value": "contain", "label": "Hela bilden syns, med lite luft runt om" }, { "value": "cover", "label": "Fyller hela rutan (ingen luft)" }] },
+    { "type": "color", "id": "image_bg_color", "label": "Bakgrundsfärg bakom bilderna", "info": "Lämna tom så anpassas färgen automatiskt till varje bild, så att det inte syns någon ram. Välj en färg om du vill bestämma själv." },
     { "type": "textarea", "id": "highlights", "label": "Kort lista under köpknappen", "info": "En punkt per rad, till exempel det viktigaste om produkten. Lämna tomt för att dölja." },
     { "type": "richtext", "id": "contact_note", "label": "Informationsruta", "default": "<p>Frågor om produkten eller leverans inom Norden? Ring eller mejla oss.</p>" }
   ]
