@@ -645,3 +645,46 @@ a:hover .blk-image__media img { transform: scale(1.03); }
 }
 .nav-desktop .header-cart svg { transform: translateY(2px); }
 .header-cart--mobile svg { transform: translateY(2.5px); }
+
+
+/* =================================================================
+   Produktsida i WOLF-stil: vit yta, Jost, svart fyrkantig köpknapp,
+   färgrutor och fällbara rubriker
+   ================================================================= */
+.template-product main, .pdp-page { background: #fff; }
+.pdp { font-family: "Jost", var(--sans); color: #111; }
+.pdp__title { font-family: "Jost", var(--sans); font-weight: 500; font-size: clamp(1.6rem, 2.3vw, 2rem); line-height: 1.2; letter-spacing: 0; color: #111; }
+.pdp__intro { margin-top: .9rem; max-width: 36rem; font-size: .975rem; line-height: 1.55; color: #555; }
+.pdp .price-label--lg { margin-top: 1.5rem; }
+.pdp .price { margin-top: 1.25rem; font-family: "Jost", var(--sans); font-size: 1.75rem; font-weight: 500; color: #111; }
+.pdp .price-label--lg + .price { margin-top: .25rem; }
+.pdp .price + .small { margin-top: .25rem; color: #666; }
+.pdp .price-note { margin: .75rem 0 0; }
+.pdp__form { margin-top: 1.75rem; }
+.pdp__row { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: flex-start; }
+.pdp__field { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pdp__label { display: block; margin-bottom: .6rem; padding: 0; font-size: .95rem; font-weight: 500; color: #111; }
+.pdp__value { font-weight: 400; color: #555; }
+.pdp__qty { width: 3.75rem; height: 2.75rem; border: 1px solid #111; border-radius: 0; background: #fff; text-align: center; font: inherit; color: #111; }
+.pdp__swatches { display: flex; flex-wrap: wrap; gap: .6rem; }
+.pdp__swatch { min-width: 2.75rem; height: 2.75rem; padding: 0 .9rem; border: 1px solid #c9c9c9; border-radius: 0; background: #fff center / cover no-repeat; font: inherit; font-size: .9rem; color: #111; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.pdp__swatch--color { width: 2.75rem; padding: 0; }
+.pdp__swatch:hover { border-color: #111; }
+.pdp__swatch[aria-pressed="true"] { border-color: #111; box-shadow: 0 0 0 2px #fff inset, 0 0 0 1px #111; }
+.pdp__note { margin-top: 2rem; font-size: .9rem; color: #333; }
+.pdp__buy { display: block; width: 100%; height: 3.25rem; margin-top: .9rem; border: 0; border-radius: 0; background: #111; color: #fff; font-family: "Jost", var(--sans); font-size: .95rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: background-color .2s; }
+.pdp__buy:hover { background: #333; }
+.pdp__buy[disabled] { background: #9a9a9a; cursor: not-allowed; }
+.pdp__accordions { margin-top: 2.5rem; border-top: 1px solid #cfcfcf; }
+.pdp__acc { border-bottom: 1px solid #cfcfcf; }
+.pdp__acc summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.3rem 0; font-size: 1.05rem; font-weight: 500; cursor: pointer; list-style: none; }
+.pdp__acc summary::-webkit-details-marker { display: none; }
+.pdp__acc summary svg { width: 1.4rem; height: 1.4rem; flex-shrink: 0; transition: transform .25s var(--ease); }
+.pdp__acc[open] summary svg { transform: rotate(180deg); }
+.pdp__panel { padding-bottom: 1.5rem; font-size: .975rem; line-height: 1.65; color: #333; }
+.pdp__panel h2, .pdp__panel h3 { margin-top: 1.5rem; font-family: "Jost", var(--sans); font-size: 1.1rem; font-weight: 500; color: #111; }
+.pdp__panel > :first-child { margin-top: 0; }
+.pdp__panel p + p, .pdp__panel p + ul, .pdp__panel ul + p, .pdp__panel :is(h2, h3) + * { margin-top: .75rem; }
+.pdp__panel ul { list-style: disc; padding-left: 1.25em; }
+.pdp__panel li + li { margin-top: .3rem; }
+.pdp__panel a { text-decoration: underline; text-underline-offset: 3px; }

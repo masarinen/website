@@ -22,7 +22,7 @@
                 assign loading = 'eager'
               endif
             -%}
-            <figure class="gallery__slide">
+            <figure class="gallery__slide" data-media-id="{{ media.id }}">
               {{ media | image_url: width: 1400 | image_tag: loading: loading, crossorigin: 'anonymous', widths: '400, 700, 1000, 1400', sizes: '(min-width: 1024px) 55vw, 100vw', alt: media.alt | default: product.title }}
             </figure>
           {%- else -%}
@@ -48,59 +48,96 @@
         {%- endif -%}
       </div>
 
-      <div class="product__info">
-        {%- if product.vendor != blank -%}<p class="eyebrow">{{ product.vendor }}</p>{%- endif -%}
-        <h1 class="product__title mt-2">{{ product.title }}</h1>
+      <div class="product__info pdp">
+        <h1 class="pdp__title">{{ product.title }}</h1>
+        {%- if section.settings.show_intro and product.description != blank -%}
+          {%- assign intro = product.description | split: '</p>' | first | strip_html | strip | truncatewords: 45 -%}
+          {%- if intro != blank -%}<p class="pdp__intro">{{ intro }}</p>{%- endif -%}
+        {%- endif -%}
+
         {%- capture price_html -%}
           {{ current_variant.price | money }}
           {%- if current_variant.compare_at_price > current_variant.price %}<s>{{ current_variant.compare_at_price | money }}</s>{% endif -%}
         {%- endcapture -%}
         {% render 'price-context', product: product, mode: 'product', price_html: price_html, section_id: section.id %}
 
-        {%- form 'product', product, class: 'product__form', id: 'ProductForm' -%}
-          {%- unless product.has_only_default_variant -%}
-            <div class="field">
-              <label for="Variant-{{ section.id }}">{{ product.options | join: ' / ' }}</label>
-              <select id="Variant-{{ section.id }}" name="id">
-                {%- for variant in product.variants -%}
-                  <option value="{{ variant.id }}"{% if variant == current_variant %} selected{% endif %}{% unless variant.available %} disabled{% endunless %} data-price="{{ variant.price | money | escape }}">
-                    {{ variant.title }}{% unless variant.available %} – slutsåld{% endunless %}
-                  </option>
-                {%- endfor -%}
-              </select>
+        {%- form 'product', product, class: 'pdp__form', id: 'ProductForm' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+          <div class="pdp__row">
+            <div class="pdp__field">
+              <label class="pdp__label" for="Quantity-{{ section.id }}">Antal</label>
+              <input class="pdp__qty" id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" inputmode="numeric">
             </div>
-          {%- else -%}
-            <input type="hidden" name="id" value="{{ current_variant.id }}">
-          {%- endunless -%}
-
-          <div class="field">
-            <label for="Quantity-{{ section.id }}">Antal</label>
-            <div class="qty mt-1">
-              <button type="button" data-qty="-1" aria-label="Minska antal">−</button>
-              <input id="Quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" inputmode="numeric">
-              <button type="button" data-qty="1" aria-label="Öka antal">+</button>
-            </div>
+            {%- unless product.has_only_default_variant -%}
+              {%- for option in product.options_with_values -%}
+                {%- assign oname = option.name | downcase -%}
+                {%- assign is_color = false -%}
+                {%- if oname == 'färg' or oname == 'farg' or oname == 'color' or oname == 'colour' -%}{%- assign is_color = true -%}{%- endif -%}
+                <fieldset class="pdp__field pdp__option" data-option="{{ forloop.index0 }}">
+                  <legend class="pdp__label">{{ option.name }}: <span class="pdp__value" data-option-value>{{ option.selected_value }}</span></legend>
+                  <div class="pdp__swatches{% unless is_color %} pdp__swatches--text{% endunless %}">
+                    {%- for value in option.values -%}
+                      {%- liquid
+                        assign style = ''
+                        if is_color
+                          if value.swatch.color
+                            assign style = 'background-color: ' | append: value.swatch.color
+                          elsif value.swatch.image
+                            assign img = value.swatch.image | image_url: width: 120
+                            assign style = 'background-image: url(' | append: img | append: ')'
+                          endif
+                        endif
+                      -%}
+                      <button type="button" class="pdp__swatch{% if is_color and style != blank %} pdp__swatch--color{% endif %}" data-value="{{ value | escape }}" aria-pressed="{% if value == option.selected_value %}true{% else %}false{% endif %}"{% if style != blank %} style="{{ style }}"{% endif %} aria-label="{{ option.name }}: {{ value | escape }}">
+                        {%- if is_color and style != blank -%}<span class="visually-hidden">{{ value }}</span>{%- else -%}{{ value }}{%- endif -%}
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endfor -%}
+            {%- endunless -%}
           </div>
 
-          <button type="submit" class="btn btn--primary" {% unless current_variant.available %}disabled{% endunless %}>
+          {%- if section.settings.shipping_note != blank -%}<p class="pdp__note">{{ section.settings.shipping_note }}</p>{%- endif -%}
+
+          <button type="submit" class="pdp__buy" data-buy {% unless current_variant.available %}disabled{% endunless %}>
             {%- if current_variant.available -%}Lägg i varukorgen{%- else -%}Slutsåld{%- endif -%}
           </button>
         {%- endform -%}
 
-        {%- assign highlights = section.settings.highlights | newline_to_br | split: '<br />' -%}
-        {%- if section.settings.highlights != blank -%}
-          <ul class="product__points">
-            {%- for h in highlights -%}{%- assign h = h | strip -%}{%- if h != blank -%}<li>{% render 'icon', name: 'check' %}<span>{{ h }}</span></li>{%- endif -%}{%- endfor -%}
-          </ul>
-        {%- endif -%}
-
-        {%- if section.settings.contact_note != blank -%}
-          <div class="notice mt-4 small">{{ section.settings.contact_note }}</div>
-        {%- endif -%}
-
-        {%- if product.description != blank -%}
-          <div class="product__long rte">{{ product.description }}</div>
-        {%- endif -%}
+        <div class="pdp__accordions">
+          {%- if product.description != blank -%}
+            <details class="pdp__acc"{% if section.settings.open_description %} open{% endif %}>
+              <summary>Produktbeskrivning {% render 'icon', name: 'chevron' %}</summary>
+              <div class="pdp__panel rte">{{ product.description }}</div>
+            </details>
+          {%- endif -%}
+          {%- if section.settings.highlights != blank -%}
+            {%- assign highlights = section.settings.highlights | newline_to_br | split: '<br />' -%}
+            <details class="pdp__acc">
+              <summary>Egenskaper {% render 'icon', name: 'chevron' %}</summary>
+              <div class="pdp__panel rte"><ul>
+                {%- for h in highlights -%}{%- assign h = h | strip -%}{%- if h != blank -%}<li>{{ h }}</li>{%- endif -%}{%- endfor -%}
+              </ul></div>
+            </details>
+          {%- endif -%}
+          {%- if section.settings.shipping_text != blank or section.settings.contact_note != blank -%}
+            <details class="pdp__acc">
+              <summary>Leverans och retur {% render 'icon', name: 'chevron' %}</summary>
+              <div class="pdp__panel rte">
+                {{ section.settings.shipping_text }}
+                {{ section.settings.contact_note }}
+                {%- if shop.shipping_policy or shop.refund_policy -%}
+                  <p>
+                    {%- if shop.shipping_policy %}<a href="{{ shop.shipping_policy.url }}">Fraktpolicy</a>{% endif -%}
+                    {%- if shop.shipping_policy and shop.refund_policy %} · {% endif -%}
+                    {%- if shop.refund_policy %}<a href="{{ shop.refund_policy.url }}">Returpolicy</a>{% endif -%}
+                  </p>
+                {%- endif -%}
+              </div>
+            </details>
+          {%- endif -%}
+        </div>
       </div>
     </div>
   </div>
@@ -120,10 +157,10 @@
       var slides = root.querySelectorAll('.gallery__slide');
       var paint = function (img, i) {
         try {
-          var c = document.createElement('canvas'); c.width = c.height = 8;
+          var c = document.createElement('canvas'); c.width = c.height = 64;
           var ctx = c.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(img, 0, 0, 8, 8);
-          var px = [[0, 0], [7, 0], [0, 7], [7, 7]].map(function (p) { return ctx.getImageData(p[0], p[1], 1, 1).data; });
+          ctx.drawImage(img, 0, 0, 64, 64);
+          var px = [[1, 1], [62, 1], [1, 62], [62, 62]].map(function (p) { return ctx.getImageData(p[0], p[1], 1, 1).data; });
           /* vänster och höger hörn på samma rad måste ha ungefär samma färg, annars lämnar vi bilden som den är */
           for (var ch = 0; ch < 3; ch++) {
             if (!root.classList.contains('gallery--flat') && (Math.abs(px[0][ch] - px[1][ch]) > 14 || Math.abs(px[2][ch] - px[3][ch]) > 14)) return;
@@ -132,7 +169,14 @@
           var col;
           if (flat) {
             /* en enda färg: den mörkaste hörnfärgen. Ljusare bakgrund i bilden blir då samma färg (blandläge "darken") */
-            col = 'rgb(' + [0, 1, 2].map(function (ch) { return Math.min(px[0][ch], px[1][ch], px[2][ch], px[3][ch]); }).join(',') + ')';
+            /* bildens kantpixlar sorteras från mörk till ljus; vi tar en av de mörkaste (5 %) så att hela kanten smälter in */
+            var all = ctx.getImageData(0, 0, 64, 64).data, edge = [];
+            for (var k = 0; k < 64; k++) {
+              [[k, 0], [k, 63], [0, k], [63, k]].forEach(function (q) { var o = (q[1] * 64 + q[0]) * 4; edge.push([all[o], all[o + 1], all[o + 2]]); });
+            }
+            edge.sort(function (a, b) { return (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]); });
+            var pick = edge[Math.floor(edge.length * 0.05)];
+            col = 'rgb(' + pick.join(',') + ')';
           } else {
             var mix = function (a, b) { return 'rgb(' + [0, 1, 2].map(function (ch) { return Math.round((a[ch] + b[ch]) / 2); }).join(',') + ')'; };
             var top = mix(px[0], px[1]), bottom = mix(px[2], px[3]);
@@ -176,21 +220,46 @@
   })();
 </script>
 
+{%- unless product.has_only_default_variant -%}
+<script type="application/json" data-variants-{{ section.id }}>
+  [{%- for v in product.variants -%}{"id": {{ v.id }}, "options": {{ v.options | json }}, "available": {{ v.available | json }}, "price": {{ v.price | money | json }}, "media": {{ v.featured_media.id | default: 0 | json }}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]
+</script>
 <script>
   (function () {
-    var select = document.getElementById('Variant-{{ section.id }}');
-    if (!select) return;
+    var data = document.querySelector('[data-variants-{{ section.id }}]');
+    var idInput = document.querySelector('[data-variant-id]');
+    var root = idInput && idInput.closest('form');
+    if (!root || !data) return;
+    var variants = JSON.parse(data.textContent);
+    var buy = root.querySelector('[data-buy]');
     var price = document.getElementById('Price-{{ section.id }}');
-    var submit = document.querySelector('#ProductForm [type=submit]');
-    select.addEventListener('change', function () {
-      var opt = select.options[select.selectedIndex];
-      price.textContent = opt.dataset.price;
-      submit.disabled = opt.disabled;
-      var url = new URL(location.href); url.searchParams.set('variant', opt.value);
-      history.replaceState(null, '', url);
+    var current = variants.find(function (v) { return v.id === Number(idInput.value); }) || variants[0];
+    var chosen = current.options.slice();
+    root.querySelectorAll('[data-option]').forEach(function (group) {
+      var i = Number(group.dataset.option);
+      group.querySelectorAll('[data-value]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          chosen[i] = btn.dataset.value;
+          group.querySelectorAll('[data-value]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+          group.querySelector('[data-option-value]').textContent = btn.dataset.value;
+          var v = variants.find(function (x) { return x.options.every(function (o, n) { return o === chosen[n]; }); });
+          if (!v) { buy.disabled = true; buy.textContent = 'Finns inte'; return; }
+          idInput.value = v.id;
+          if (price) price.textContent = v.price;
+          buy.disabled = !v.available;
+          buy.textContent = v.available ? 'Lägg i varukorgen' : 'Slutsåld';
+          var url = new URL(location.href); url.searchParams.set('variant', v.id); history.replaceState(null, '', url);
+          if (v.media) {
+            var slide = document.querySelector('.gallery__slide[data-media-id="' + v.media + '"]');
+            var track = document.querySelector('[data-track]');
+            if (slide && track) track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+          }
+        });
+      });
     });
   })();
 </script>
+{%- endunless -%}
 
 {% schema %}
 {
@@ -201,8 +270,12 @@
     { "type": "select", "id": "image_fit", "label": "Bildens placering", "default": "contain", "options": [{ "value": "contain", "label": "Hela bilden syns, med lite luft runt om" }, { "value": "cover", "label": "Fyller hela rutan (ingen luft)" }] },
     { "type": "select", "id": "image_bg_mode", "label": "Bakgrund bakom bilderna", "default": "flat", "options": [{ "value": "flat", "label": "Samma färg överallt (jämna ut)" }, { "value": "follow", "label": "Följ bilden (mjuk övergång)" }], "info": "Jämna ut är bäst om bilden har en ljus studiobakgrund. Mörka och färgade produkter påverkas inte." },
     { "type": "color", "id": "image_bg_color", "label": "Bakgrundsfärg bakom bilderna", "info": "Lämna tom så anpassas färgen automatiskt till varje bild, så att det inte syns någon ram. Välj en färg om du vill bestämma själv." },
-    { "type": "textarea", "id": "highlights", "label": "Kort lista under köpknappen", "info": "En punkt per rad, till exempel det viktigaste om produkten. Lämna tomt för att dölja." },
-    { "type": "richtext", "id": "contact_note", "label": "Informationsruta", "default": "<p>Frågor om produkten eller leverans inom Norden? Ring eller mejla oss.</p>" }
+    { "type": "checkbox", "id": "show_intro", "label": "Visa kort text under rubriken", "default": true, "info": "Första stycket i produktbeskrivningen." },
+    { "type": "text", "id": "shipping_note", "label": "Rad ovanför köpknappen", "default": "Leverans till adresser i hela Norden." },
+    { "type": "checkbox", "id": "open_description", "label": "Visa produktbeskrivningen utfälld", "default": false },
+    { "type": "textarea", "id": "highlights", "label": "Egenskaper (en per rad)", "info": "Visas under rubriken Egenskaper. Lämna tomt för att dölja." },
+    { "type": "richtext", "id": "shipping_text", "label": "Leverans och retur", "default": "<p>Vi levererar till adresser i hela Norden.</p>" },
+    { "type": "richtext", "id": "contact_note", "label": "Kontakttext under Leverans och retur", "default": "<p>Frågor om produkten eller leverans inom Norden? Ring eller mejla oss.</p>" }
   ]
 }
 {% endschema %}
